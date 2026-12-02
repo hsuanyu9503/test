@@ -1088,11 +1088,139 @@
     .tree-branches {
       width: 100%;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 18px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
       position: relative;
-      padding-top: 18px;
+      padding-top: 14px;
       border-top: 2px solid var(--accent-gold-border);
+    }
+
+    @media (max-width: 1100px) {
+      .tree-branches {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .tree-branches {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .review-card {
+      border-radius: var(--radius-lg);
+      border: 2px solid var(--seg-bd);
+      background: var(--bg-panel);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.22s ease;
+    }
+
+    .review-card.is-flagged {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 2px rgba(217, 107, 107, 0.28), var(--shadow-md);
+    }
+
+    .review-card-top {
+      background: var(--seg-bg);
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .review-card-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .review-seg-order {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      letter-spacing: 0.05em;
+    }
+
+    .review-seg-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin: 0;
+      line-height: 1.3;
+    }
+
+    .review-card-body {
+      padding: 12px 14px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .review-para-item {
+      background: rgba(12, 20, 33, 0.5);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .review-para-num {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--accent-gold);
+      background: rgba(212, 163, 89, 0.14);
+      padding: 2px 6px;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+
+    .review-para-text {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.4;
+    }
+
+    .review-guiding-bar {
+      width: 100%;
+      margin-top: 16px;
+      padding: 14px 22px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(90deg, rgba(212, 163, 89, 0.14), rgba(26, 37, 56, 0.92), rgba(212, 163, 89, 0.14));
+      border: 1px solid var(--accent-gold-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .review-guiding-tag {
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-gold);
+      color: #0c1421;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+    }
+
+    .review-guiding-text {
+      font-size: 1.28rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: 0.04em;
     }
 
     .review-card {
@@ -1492,6 +1620,17 @@
     const DEFAULT_SUMMARIES = [
       '名偵探柯南名字的由來',
       '柯南・道爾的創作經歷',
+      '福爾摩斯的才能與推理能力',
+      '助手華生的身分與角色',
+      '福爾摩斯對華生的兩項推論',
+      '從靴子的刮痕推論女傭的粗心',
+      '從身上的線索推論華生重新行醫',
+      '福爾摩斯的魅力與作品的影響'
+    ];
+
+    const OLD_DEFAULT_SUMMARIES = [
+      '名偵探柯南名字的由來',
+      '柯南・道爾的創作經歷',
       '福爾摩斯的才能與特質',
       '助手華生的身分與角色',
       '福爾摩斯對華生提出推論',
@@ -1500,13 +1639,20 @@
       '福爾摩斯的評價與作品影響'
     ];
 
+    const PRESET_REVIEW_STRUCTURE = [
+      { order: '第一意義段', title: '福爾摩斯的創作起源', start: 1, end: 2, key: '1-2' },
+      { order: '第二意義段', title: '福爾摩斯與華生', start: 3, end: 4, key: '3-4' },
+      { order: '第三意義段', title: '福爾摩斯的推理實例', start: 5, end: 7, key: '5-7' },
+      { order: '第四意義段', title: '福爾摩斯的魅力與影響', start: 8, end: 8, key: '8-8' }
+    ];
+
     const REFERENCE_SOLUTION = {
       cuts: [2, 4, 7],
       labels: {
-        '1-2': '創作起源',
-        '3-4': '人物介紹',
-        '5-7': '推理實例',
-        '8-8': '總結評價'
+        '1-2': '福爾摩斯的創作起源',
+        '3-4': '福爾摩斯與華生',
+        '5-7': '福爾摩斯的推理實例',
+        '8-8': '福爾摩斯的魅力與影響'
       }
     };
 
@@ -1552,15 +1698,28 @@
 
     let state = loadState();
 
+    // 舊版 localStorage / JSON 遷移：若段落仍為舊版預設文字則自動升級，教師自訂內容完整保留
+    function migrateState(parsed) {
+      if (!parsed || !Array.isArray(parsed.paragraphs) || parsed.paragraphs.length !== 8) {
+        return createInitialState();
+      }
+      parsed.paragraphs.forEach((p, idx) => {
+        if (p && p.summary === OLD_DEFAULT_SUMMARIES[idx]) {
+          p.summary = DEFAULT_SUMMARIES[idx];
+        }
+      });
+      if (!parsed.review || typeof parsed.review !== 'object') {
+        parsed.review = {};
+      }
+      return parsed;
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return createInitialState();
         const parsed = JSON.parse(raw);
-        if (!parsed || !Array.isArray(parsed.paragraphs) || parsed.paragraphs.length !== 8) {
-          return createInitialState();
-        }
-        return parsed;
+        return migrateState(parsed);
       } catch (e) {
         return createInitialState();
       }
@@ -1805,136 +1964,105 @@
     }
 
     /* ==========================================================================
-       6. 模式 02：情報重組（小組與全班共識）
+       8. 模式 04：文章審視（直接呈現預設四意義段架構、暫時隱藏、疑點標記）
        ========================================================================== */
-    function getActiveTarget() {
-      if (state.activeTabId === 'consensus') {
-        return { isConsensus: true, data: state.consensus, name: '全班共識' };
-      }
-      let grp = state.groups.find(g => g.id === state.activeTabId);
-      if (!grp && state.groups.length > 0) {
-        grp = state.groups[0];
-        state.activeTabId = grp.id;
-      }
-      return { isConsensus: false, data: grp, name: grp ? grp.name : '' };
-    }
+    function renderReviewMode() {
+      const segments = PRESET_REVIEW_STRUCTURE;
+      const hiddenCount = segments.filter(seg => state.review[seg.key]?.hidden).length;
+      const flaggedCount = segments.filter(seg => state.review[seg.key]?.flagged).length;
 
-    function renderRegroupMode() {
-      const target = getActiveTarget();
-      const data = target.data;
-      const segments = computeSegments(data.cuts);
+      const cardsHtml = segments.map((seg, idx) => {
+        const rev = state.review[seg.key] || { hidden: false, flagged: false, note: '' };
 
-      // 小組分頁列
-      const groupTabsHtml = state.groups.map(g => `
-        <button class="group-tab ${state.activeTabId === g.id ? 'active' : ''}" onclick="selectRegroupTab('${g.id}')">
-          <span>${escapeHtml(g.name)}</span>
-          <span class="status-pill ${g.confirmed ? 'confirmed' : 'pending'}">${g.confirmed ? '已確認' : '未確認'}</span>
-        </button>
-      `).join('');
-
-      const consensusTabHtml = `
-        <button class="group-tab consensus-tab ${state.activeTabId === 'consensus' ? 'active' : ''}" onclick="selectRegroupTab('consensus')">
-          <span>★ 全班共識</span>
-          <span class="status-pill ${state.consensus.confirmed ? 'confirmed' : 'pending'}">${state.consensus.confirmed ? '已確認' : '未確認'}</span>
-        </button>
-      `;
-
-      // 建立 8 張自然段與 7 個剪切線的意義段分組軌道
-      const trackHtml = segments.map((seg, segIdx) => {
-        const labelVal = data.labels[seg.key] || '';
-        let cardsRowHtml = '';
-
-        for (let pId = seg.start; pId <= seg.end; pId++) {
-          const para = state.paragraphs[pId - 1];
-          cardsRowHtml += `
-            <div class="para-mini-card">
-              <div class="para-mini-num">
-                <span>自然段 ${String(pId).padStart(2, '0')}</span>
-              </div>
-              <div class="para-mini-summary">${escapeHtml(para.summary)}</div>
+        let bodyHtml = '';
+        if (rev.hidden) {
+          bodyHtml = `
+            <div class="review-hidden-mask" onclick="toggleReviewHidden('${seg.key}')" role="button" tabindex="0">
+              ${SVG_ICONS.eyeOff}
+              <div style="font-size:1rem; font-weight:800;">內容暫時隱藏</div>
+              <div style="font-size:0.82rem; color:var(--text-muted);">點擊此處即可恢復顯示（資料不會遺失）</div>
             </div>
           `;
-          // 組內相鄰卡片之間的未切分剪切線
-          if (pId < seg.end) {
-            cardsRowHtml += `
-              <div class="cut-divider" onclick="toggleCut(${pId})" title="點擊在自然段 ${pId} 與 ${pId + 1} 之間建立分界" role="button" tabindex="0">
-                <div class="cut-btn-circle">${SVG_ICONS.scissors}</div>
+        } else {
+          let parasHtml = '';
+          for (let pId = seg.start; pId <= seg.end; pId++) {
+            const para = state.paragraphs[pId - 1];
+            parasHtml += `
+              <div class="review-para-item">
+                <span class="review-para-num">第 ${pId} 段</span>
+                <span class="review-para-text">${escapeHtml(para.summary)}</span>
               </div>
             `;
           }
+          bodyHtml = parasHtml;
         }
 
-        const segBoxHtml = `
-          <div class="segment-box" style="${segColorStyle(segIdx)}">
-            <div class="segment-header">
-              <span class="segment-range-tag">${formatRangeText(seg.start, seg.end)}</span>
-              <input
-                type="text"
-                class="segment-label-input"
-                value="${escapeHtml(labelVal)}"
-                placeholder="輸入意義段名稱..."
-                oninput="updateSegmentLabel('${seg.key}', this.value)"
-              />
+        const doubtHtml = rev.flagged
+          ? `
+            <div class="doubt-box">
+              <div class="doubt-box-header">${SVG_ICONS.flag} 疑點記錄</div>
+              <textarea
+                class="doubt-input"
+                placeholder="輸入本段討論到的疑點說明（自動保存）..."
+                oninput="updateReviewNote('${seg.key}', this.value)"
+              >${escapeHtml(rev.note || '')}</textarea>
             </div>
-            <div class="segment-cards-row">
-              ${cardsRowHtml}
-            </div>
-          </div>
-        `;
-
-        // 意義段之間的已切分分界線
-        const betweenCutHtml = seg.end < 8
-          ? `<div class="cut-divider is-cut" onclick="toggleCut(${seg.end})" title="點擊取消自然段 ${seg.end} 與 ${seg.end + 1} 之間的分界" role="button" tabindex="0">
-               <div class="cut-btn-circle">${SVG_ICONS.scissors}</div>
-             </div>`
+          `
           : '';
 
-        return segBoxHtml + betweenCutHtml;
+        return `
+          <article class="review-card ${rev.flagged ? 'is-flagged' : ''}" style="${segColorStyle(idx)}">
+            <div class="review-card-top">
+              <div class="review-card-title-row">
+                <span class="segment-range-tag">${formatRangeText(seg.start, seg.end)}</span>
+                ${rev.flagged
+                  ? `<span class="status-pill" style="background:var(--danger-soft); color:#f4a4a4; border:1px solid rgba(217,107,107,0.45);">已標記疑點</span>`
+                  : `<span class="review-seg-order">${seg.order}</span>`}
+              </div>
+              <h3 class="review-seg-title">${escapeHtml(seg.title)}</h3>
+            </div>
+
+            <div class="review-card-body">
+              ${bodyHtml}
+              ${doubtHtml}
+            </div>
+
+            <div class="review-card-actions">
+              <button class="card-action-btn" onclick="toggleReviewHidden('${seg.key}')">
+                ${rev.hidden ? `${SVG_ICONS.eye} 恢復顯示` : `${SVG_ICONS.eyeOff} 暫時隱藏`}
+              </button>
+              <button class="card-action-btn" style="${rev.flagged ? 'color:#f4a4a4; border-color:rgba(217,107,107,0.5); background:var(--danger-soft);' : ''}" onclick="toggleReviewFlag('${seg.key}')">
+                ${SVG_ICONS.flag} ${rev.flagged ? '取消疑點' : '標記疑點'}
+              </button>
+            </div>
+          </article>
+        `;
       }).join('');
 
-      // 右側小組管理按鈕
-      const groupManageBtns = !target.isConsensus
-        ? `
-          <button class="btn btn-secondary btn-sm" onclick="openRenameGroupModal('${data.id}')">${SVG_ICONS.edit} 重新命名</button>
-          ${state.groups.length > 1 ? `<button class="btn btn-danger btn-sm" onclick="confirmDeleteGroup('${data.id}')">刪除小組</button>` : ''}
-        `
-        : `
-          <button class="btn btn-secondary btn-sm" onclick="openCopyFromGroupModal()">${SVG_ICONS.copy} 從小組複製結果</button>
-        `;
-
-      const confirmBtnHtml = data.confirmed
-        ? `<button class="btn btn-secondary" onclick="unlockCurrentTarget()">${SVG_ICONS.edit} 重新編輯</button>`
-        : `<button class="btn btn-primary" onclick="confirmCurrentTarget()">${SVG_ICONS.check} ${target.isConsensus ? '確認全班共識' : '確認本組結果'}</button>`;
-
       return `
-        <section class="tabs-bar">
-          <div class="group-tabs">
-            ${groupTabsHtml}
-            <button class="btn btn-secondary btn-sm" onclick="addGroup()">${SVG_ICONS.plus} 新增小組</button>
+        <section class="control-bar" style="padding:10px 16px;">
+          <div class="control-group">
+            <span class="badge badge-gold">文章審視架構：4 個意義段</span>
+            <span class="badge ${flaggedCount > 0 ? 'badge-gold' : 'badge-muted'}">已標記疑點：${flaggedCount} 處</span>
+            ${hiddenCount > 0 ? `<span class="badge badge-muted">暫時隱藏：${hiddenCount} 段</span>` : ''}
           </div>
-          <div class="group-tabs">
-            ${consensusTabHtml}
+          <div class="control-group">
+            <button class="btn btn-primary btn-sm" onclick="restoreAllReviewVisibility()">${SVG_ICONS.eye} 恢復完整顯示</button>
           </div>
         </section>
 
-        <section class="control-bar">
-          <div class="control-group">
-            <span class="badge badge-gold">目前共 ${segments.length} 個意義段</span>
-            <span class="badge ${data.confirmed ? 'badge-success' : 'badge-muted'}">
-              ${target.name}：${data.confirmed ? '已確認' : '尚未確認'}
-            </span>
-            <span style="font-size:0.86rem; color:var(--text-secondary);">點擊卡片間的剪刀圖示即可建立或取消分界</span>
+        <section class="mindmap-wrapper" style="padding:4px 0 8px;">
+          <div class="root-node" style="padding:12px 34px;">
+            <div class="root-sub">文章架構總覽</div>
+            <h2 style="font-size:1.55rem;">名偵探福爾摩斯</h2>
           </div>
-          <div class="control-group">
-            ${groupManageBtns}
-            <button class="btn btn-danger btn-sm" onclick="confirmResetCurrentTarget()">${SVG_ICONS.rotateCcw} ${target.isConsensus ? '重置共識區' : '重置本組'}</button>
-            ${confirmBtnHtml}
+          <div class="tree-stem" style="height:18px;"></div>
+          <div class="tree-branches">
+            ${cardsHtml}
           </div>
-        </section>
-
-        <section class="regroup-workspace">
-          <div class="regroup-track">
-            ${trackHtml}
+          <div class="review-guiding-bar">
+            <span class="review-guiding-tag">核心引導問題</span>
+            <span class="review-guiding-text">這些內容都符合文章的主題嗎？</span>
           </div>
         </section>
       `;
@@ -2455,10 +2583,10 @@
         bodyHtml: `
           <div style="font-size:0.9rem; color:var(--text-secondary);">此處為備課參考，預設隱藏不對學生顯示，亦不會自動覆蓋任何小組或全班共識結果。</div>
           <div class="ref-list">
-            <div class="ref-item"><span class="ref-range">第 1～2 自然段</span><span class="ref-name">創作起源</span></div>
-            <div class="ref-item"><span class="ref-range">第 3～4 自然段</span><span class="ref-name">人物介紹</span></div>
-            <div class="ref-item"><span class="ref-range">第 5～7 自然段</span><span class="ref-name">推理實例</span></div>
-            <div class="ref-item"><span class="ref-range">第 8 自然段</span><span class="ref-name">總結評價</span></div>
+            <div class="ref-item"><span class="ref-range">第 1～2 自然段</span><span class="ref-name">福爾摩斯的創作起源</span></div>
+            <div class="ref-item"><span class="ref-range">第 3～4 自然段</span><span class="ref-name">福爾摩斯與華生</span></div>
+            <div class="ref-item"><span class="ref-range">第 5～7 自然段</span><span class="ref-name">福爾摩斯的推理實例</span></div>
+            <div class="ref-item"><span class="ref-range">第 8 自然段</span><span class="ref-name">福爾摩斯的魅力與影響</span></div>
           </div>
         `,
         footerHtml: `
@@ -2540,7 +2668,7 @@
           if (!parsed || !Array.isArray(parsed.paragraphs) || parsed.paragraphs.length !== 8 || !Array.isArray(parsed.groups) || !parsed.consensus) {
             throw new Error('格式不符');
           }
-          state = parsed;
+          state = migrateState(parsed);
           saveState();
           render();
           closeModal();
