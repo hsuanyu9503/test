@@ -1,0 +1,2594 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>偵探情報分析｜〈名偵探福爾摩斯〉互動教學</title>
+  <style>
+    /* ==========================================================================
+       1. 設計系統與色彩變數（深藍、墨灰、暖象牙白、金銅強調色）
+       ========================================================================== */
+    :root {
+      --bg-deep: #0c1421;
+      --bg-base: #121d2f;
+      --bg-panel: #1a2538;
+      --bg-card: #223047;
+      --bg-card-hover: #293a56;
+
+      --text-primary: #f4efe6;
+      --text-secondary: #b9c4d4;
+      --text-muted: #7f91ab;
+
+      --accent-gold: #d4a359;
+      --accent-gold-dark: #b8863b;
+      --accent-gold-soft: rgba(212, 163, 89, 0.16);
+      --accent-gold-border: rgba(212, 163, 89, 0.45);
+
+      --danger: #d96b6b;
+      --danger-soft: rgba(217, 107, 107, 0.16);
+      --success: #6fb88f;
+      --success-soft: rgba(111, 184, 143, 0.16);
+
+      --border-subtle: rgba(185, 196, 212, 0.14);
+      --border-strong: rgba(185, 196, 212, 0.28);
+
+      --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.38);
+      --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55);
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+
+      --font-sans: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", "Heiti TC", "LiHei Pro", system-ui, -apple-system, sans-serif;
+      --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+
+      /* 8 組低飽和、高投影辨識度的意義段色系 */
+      --seg-0-bg: rgba(74, 124, 130, 0.28);  --seg-0-bd: #6aa7ae; --seg-0-tag: #416d73; /* 霧青 */
+      --seg-1-bg: rgba(78, 107, 145, 0.30);  --seg-1-bd: #7ba1cf; --seg-1-tag: #466287; /* 灰藍 */
+      --seg-2-bg: rgba(88, 126, 102, 0.28);  --seg-2-bd: #80b392; --seg-2-tag: #4f735d; /* 鼠尾草綠 */
+      --seg-3-bg: rgba(138, 114, 88, 0.28);  --seg-3-bd: #c2a07a; --seg-3-tag: #7d664e; /* 暖灰褐 */
+      --seg-4-bg: rgba(138, 84, 96, 0.28);   --seg-4-bd: #c47d8d; --seg-4-tag: #7d4a55; /* 淡酒紅 */
+      --seg-5-bg: rgba(108, 92, 138, 0.28);  --seg-5-bd: #9f8bc4; --seg-5-tag: #61517d; /* 暮紫 */
+      --seg-6-bg: rgba(114, 122, 86, 0.28);  --seg-6-bd: #a5b07c; --seg-6-tag: #656d4b; /* 橄欖灰 */
+      --seg-7-bg: rgba(84, 102, 122, 0.32);  --seg-7-bd: #8ba3bd; --seg-7-tag: #4b5d70; /* 石板藍 */
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      background-color: var(--bg-deep);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    /* 極淡的偵探情報網格背景 */
+    body {
+      background-image:
+        linear-gradient(rgba(185, 196, 212, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(185, 196, 212, 0.035) 1px, transparent 1px),
+        radial-gradient(circle at 15% 15%, rgba(212, 163, 89, 0.06), transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(74, 124, 130, 0.08), transparent 45%);
+      background-size: 36px 36px, 36px 36px, 100% 100%, 100% 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+      touch-action: manipulation;
+    }
+
+    /* ==========================================================================
+       2. 頂部導覽列（教師控制與模式切換）
+       ========================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(12, 20, 33, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-strong);
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 210px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(212, 163, 89, 0.22), rgba(212, 163, 89, 0.06));
+      border: 1px solid var(--accent-gold-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-gold);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .brand-text p {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: var(--accent-gold);
+      letter-spacing: 0.04em;
+    }
+
+    /* 模式導覽列 */
+    .mode-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-base);
+      padding: 5px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      flex-wrap: wrap;
+    }
+
+    .mode-btn {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .mode-btn .num {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(185, 196, 212, 0.12);
+      color: var(--text-secondary);
+    }
+
+    .mode-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(135deg, rgba(212, 163, 89, 0.24), rgba(184, 134, 59, 0.15));
+      color: var(--text-primary);
+      border: 1px solid var(--accent-gold-border);
+      box-shadow: 0 2px 10px rgba(212, 163, 89, 0.15);
+    }
+
+    .mode-btn.active .num {
+      background: var(--accent-gold);
+      color: #0c1421;
+      font-weight: 800;
+    }
+
+    /* 教師工具區 */
+    .teacher-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .save-status {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      background: rgba(26, 37, 56, 0.65);
+      border: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+
+    .save-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 6px var(--success);
+    }
+
+    .tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: var(--bg-panel);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .tool-btn:hover {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .tool-btn.subtle {
+      background: rgba(26, 37, 56, 0.5);
+      color: var(--text-muted);
+      border-color: rgba(185, 196, 212, 0.1);
+    }
+
+    .tool-btn.subtle:hover {
+      color: var(--accent-gold);
+      border-color: var(--accent-gold-border);
+    }
+
+    .tool-btn.danger-outline {
+      color: #e59898;
+      border-color: rgba(217, 107, 107, 0.25);
+    }
+
+    .tool-btn.danger-outline:hover {
+      background: var(--danger-soft);
+      color: #ffd0d0;
+      border-color: var(--danger);
+    }
+
+    /* ==========================================================================
+       3. 主內容容器與通用按鈕
+       ========================================================================== */
+    .main-container {
+      flex: 1;
+      width: 100%;
+      max-width: 1680px;
+      margin: 0 auto;
+      padding: 18px 24px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* 教師控制列（與學生閱讀內容區隔） */
+    .control-bar {
+      background: rgba(18, 29, 47, 0.85);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+      font-weight: 700;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-gold), var(--accent-gold-dark));
+      color: #0c1421;
+      box-shadow: 0 3px 10px rgba(212, 163, 89, 0.25);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--text-secondary);
+    }
+
+    .btn-success {
+      background: var(--success-soft);
+      color: #a8e6c1;
+      border-color: rgba(111, 184, 143, 0.45);
+    }
+
+    .btn-success:hover {
+      background: rgba(111, 184, 143, 0.26);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: #f4b3b3;
+      border-color: rgba(217, 107, 107, 0.45);
+    }
+
+    .btn-danger:hover {
+      background: rgba(217, 107, 107, 0.28);
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.84rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    .badge-gold {
+      background: var(--accent-gold-soft);
+      border-color: var(--accent-gold-border);
+      color: var(--accent-gold);
+    }
+
+    .badge-success {
+      background: var(--success-soft);
+      border-color: rgba(111, 184, 143, 0.45);
+      color: #9be3b8;
+    }
+
+    .badge-muted {
+      background: rgba(127, 145, 171, 0.14);
+      border-color: rgba(127, 145, 171, 0.3);
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       4. 模式 01：情報揭露（4x2 情報卡）
+       ========================================================================== */
+    .reveal-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      flex: 1;
+    }
+
+    @media (max-width: 1180px) {
+      .reveal-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .reveal-grid { grid-template-columns: 1fr; }
+    }
+
+    .intel-card {
+      position: relative;
+      min-height: 225px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .intel-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .intel-card.sealed {
+      background: linear-gradient(155deg, #172235 0%, #101928 100%);
+      border-style: dashed;
+      border-color: rgba(212, 163, 89, 0.35);
+    }
+
+    .intel-card.revealed {
+      background: linear-gradient(155deg, #213048 0%, #182437 100%);
+      border-color: var(--accent-gold-border);
+      animation: cardRevealPop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes cardRevealPop {
+      0% { transform: scale(0.96); opacity: 0.7; }
+      60% { transform: scale(1.015); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .intel-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: rgba(12, 20, 33, 0.42);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .intel-num {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--accent-gold);
+      letter-spacing: 0.05em;
+    }
+
+    .intel-code {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+    }
+
+    .intel-card-body {
+      flex: 1;
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .sealed-stamp {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-muted);
+    }
+
+    .sealed-stamp .lock-circle {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: rgba(212, 163, 89, 0.1);
+      border: 1.5px solid rgba(212, 163, 89, 0.38);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-gold);
+    }
+
+    .sealed-stamp .hint-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      letter-spacing: 0.08em;
+    }
+
+    .sealed-stamp .hint-sub {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .revealed-text {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.48;
+      letter-spacing: 0.03em;
+      word-break: break-word;
+    }
+
+    .intel-card-footer {
+      padding: 8px 14px;
+      background: rgba(12, 20, 33, 0.3);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-action-btn {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.16s ease;
+    }
+
+    .card-action-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-primary);
+    }
+
+    /* ==========================================================================
+       5. 模式 02：情報重組（小組切換、意義段切分與名稱）
+       ========================================================================== */
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: rgba(18, 29, 47, 0.88);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+    }
+
+    .group-tabs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .group-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+      font-weight: 700;
+      transition: all 0.18s ease;
+    }
+
+    .group-tab:hover {
+      background: var(--bg-card);
+      color: var(--text-primary);
+    }
+
+    .group-tab.active {
+      background: var(--bg-card-hover);
+      color: var(--text-primary);
+      border-color: #7ba1cf;
+      box-shadow: 0 0 0 2px rgba(123, 161, 207, 0.25);
+    }
+
+    .group-tab.consensus-tab {
+      border-color: var(--accent-gold-border);
+      background: rgba(212, 163, 89, 0.12);
+      color: var(--accent-gold);
+    }
+
+    .group-tab.consensus-tab.active {
+      background: linear-gradient(135deg, rgba(212, 163, 89, 0.3), rgba(184, 134, 59, 0.2));
+      color: var(--text-primary);
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 0 2px rgba(212, 163, 89, 0.3);
+    }
+
+    .status-pill {
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .status-pill.confirmed {
+      background: var(--success-soft);
+      color: #9be3b8;
+      border: 1px solid rgba(111, 184, 143, 0.45);
+    }
+
+    .status-pill.pending {
+      background: rgba(185, 196, 212, 0.12);
+      color: var(--text-muted);
+      border: 1px solid rgba(185, 196, 212, 0.2);
+    }
+
+    /* 意義段重組畫布 */
+    .regroup-workspace {
+      background: rgba(18, 29, 47, 0.6);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px 18px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .regroup-track {
+      display: flex;
+      align-items: stretch;
+      gap: 0;
+      min-width: max-content;
+      padding-bottom: 6px;
+    }
+
+    /* 單一意義段分組容器 */
+    .segment-box {
+      display: flex;
+      flex-direction: column;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--seg-bd);
+      background: var(--seg-bg);
+      padding: 12px;
+      transition: all 0.22s ease;
+    }
+
+    .segment-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .segment-range-tag {
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--seg-tag);
+      color: var(--text-primary);
+      white-space: nowrap;
+      letter-spacing: 0.04em;
+    }
+
+    .segment-label-input {
+      flex: 1;
+      min-width: 120px;
+      background: rgba(12, 20, 33, 0.58);
+      border: 1px solid rgba(244, 239, 230, 0.25);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .segment-label-input::placeholder {
+      color: rgba(185, 196, 212, 0.55);
+      font-weight: 500;
+    }
+
+    .segment-label-input:focus {
+      border-color: var(--accent-gold);
+      background: rgba(12, 20, 33, 0.85);
+    }
+
+    .segment-cards-row {
+      display: flex;
+      align-items: stretch;
+      flex: 1;
+    }
+
+    .para-mini-card {
+      width: 170px;
+      min-height: 155px;
+      background: rgba(18, 29, 47, 0.82);
+      border: 1px solid rgba(244, 239, 230, 0.16);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .para-mini-num {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--accent-gold);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .para-mini-summary {
+      font-size: 1.06rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    /* 剪切線按鈕（組內未切分 & 組間已切分） */
+    .cut-divider {
+      width: 38px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.18s ease;
+      padding: 4px 0;
+    }
+
+    .cut-divider::before {
+      content: "";
+      position: absolute;
+      top: 8px;
+      bottom: 8px;
+      left: 50%;
+      width: 2px;
+      transform: translateX(-50%);
+      border-left: 2px dashed rgba(185, 196, 212, 0.3);
+      transition: all 0.18s ease;
+    }
+
+    .cut-divider:hover::before {
+      border-left-color: var(--accent-gold);
+    }
+
+    .cut-divider.is-cut {
+      width: 48px;
+      margin: 0 4px;
+    }
+
+    .cut-divider.is-cut::before {
+      border-left: 3px solid var(--accent-gold);
+      box-shadow: 0 0 10px rgba(212, 163, 89, 0.45);
+    }
+
+    .cut-btn-circle {
+      position: relative;
+      z-index: 2;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--bg-base);
+      border: 1.5px solid var(--border-strong);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.18s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .cut-divider:hover .cut-btn-circle {
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+      transform: scale(1.1);
+    }
+
+    .cut-divider.is-cut .cut-btn-circle {
+      background: var(--accent-gold);
+      border-color: #f4efe6;
+      color: #0c1421;
+      transform: scale(1.06);
+    }
+
+    /* ==========================================================================
+       6. 模式 03：情報比對（對齊自然段 1~8 與 7 個切分點統計）
+       ========================================================================== */
+    .compare-board {
+      background: rgba(18, 29, 47, 0.78);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      overflow-x: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .compare-table {
+      min-width: 1080px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .compare-row {
+      display: grid;
+      grid-template-columns: 185px 1fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .compare-row-info {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .compare-row-info.consensus-info {
+      background: rgba(212, 163, 89, 0.14);
+      border-color: var(--accent-gold-border);
+    }
+
+    .compare-row-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .compare-row-meta {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    /* 8 欄嚴格對齊軌道 */
+    .compare-slots {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .compare-header-slot {
+      background: rgba(12, 20, 33, 0.7);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    .compare-header-slot .p-num {
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--accent-gold);
+    }
+
+    .compare-header-slot .p-short {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      margin-top: 3px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      line-height: 1.3;
+    }
+
+    .compare-seg-block {
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--seg-bd);
+      background: var(--seg-bg);
+      padding: 10px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 4px;
+      min-height: 68px;
+    }
+
+    .compare-seg-name {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.3;
+      word-break: break-word;
+    }
+
+    .compare-seg-name.unnamed {
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: rgba(244, 239, 230, 0.55);
+      font-style: italic;
+    }
+
+    .compare-seg-nums {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(12, 20, 33, 0.5);
+      color: var(--text-secondary);
+    }
+
+    /* 7 個切分點統計列（精準對齊 8 欄之間的 7 個縫隙） */
+    .cut-stats-track {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(16, 1fr);
+      gap: 0;
+      padding: 10px 0 4px;
+    }
+
+    .cut-stat-item {
+      grid-column: span 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      padding: 0 6px;
+    }
+
+    .cut-stat-item:first-child {
+      grid-column: 2 / span 2;
+    }
+
+    .cut-stat-label {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .cut-stat-bar-wrap {
+      width: 100%;
+      max-width: 84px;
+      height: 10px;
+      background: rgba(12, 20, 33, 0.75);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .cut-stat-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-gold-dark), var(--accent-gold));
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .cut-stat-count {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--accent-gold);
+    }
+
+    .unconfirmed-box {
+      background: rgba(26, 37, 56, 0.55);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* ==========================================================================
+       7. 模式 04：文章審視（動態架構圖、暫時隱藏、疑點標記）
+       ========================================================================== */
+    .review-empty {
+      background: rgba(18, 29, 47, 0.8);
+      border: 1.5px dashed var(--accent-gold-border);
+      border-radius: var(--radius-lg);
+      padding: 60px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .review-empty h2 {
+      margin: 0;
+      font-size: 1.45rem;
+      color: var(--text-primary);
+    }
+
+    .review-empty p {
+      margin: 0;
+      font-size: 1.05rem;
+      color: var(--text-secondary);
+      max-width: 560px;
+    }
+
+    .mindmap-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      padding: 10px 0 20px;
+    }
+
+    .root-node {
+      background: linear-gradient(135deg, rgba(212, 163, 89, 0.25), rgba(18, 29, 47, 0.95));
+      border: 2px solid var(--accent-gold);
+      border-radius: var(--radius-lg);
+      padding: 16px 38px;
+      text-align: center;
+      box-shadow: 0 0 28px rgba(212, 163, 89, 0.18);
+      position: relative;
+    }
+
+    .root-node .root-sub {
+      font-size: 0.78rem;
+      color: var(--accent-gold);
+      letter-spacing: 0.12em;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .root-node h2 {
+      margin: 0;
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: 0.06em;
+    }
+
+    .tree-stem {
+      width: 2px;
+      height: 28px;
+      background: var(--accent-gold-border);
+    }
+
+    .tree-branches {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+      position: relative;
+      padding-top: 18px;
+      border-top: 2px solid var(--accent-gold-border);
+    }
+
+    .review-card {
+      border-radius: var(--radius-lg);
+      border: 2px solid var(--seg-bd);
+      background: var(--bg-panel);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.22s ease;
+    }
+
+    .review-card.is-flagged {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 2px rgba(217, 107, 107, 0.28), var(--shadow-md);
+    }
+
+    .review-card-top {
+      background: var(--seg-bg);
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .review-card-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .review-seg-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin: 0;
+    }
+
+    .review-card-body {
+      padding: 14px 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .review-para-item {
+      background: rgba(12, 20, 33, 0.5);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .review-para-num {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--accent-gold);
+      background: rgba(212, 163, 89, 0.14);
+      padding: 2px 7px;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+
+    .review-para-text {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.45;
+    }
+
+    .review-hidden-mask {
+      flex: 1;
+      min-height: 130px;
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(12, 20, 33, 0.65),
+        rgba(12, 20, 33, 0.65) 10px,
+        rgba(26, 37, 56, 0.65) 10px,
+        rgba(26, 37, 56, 0.65) 20px
+      );
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 20px;
+      cursor: pointer;
+      color: var(--text-secondary);
+      text-align: center;
+    }
+
+    .review-hidden-mask:hover {
+      border-color: var(--accent-gold);
+      color: var(--text-primary);
+    }
+
+    .doubt-box {
+      margin-top: 4px;
+      background: rgba(217, 107, 107, 0.12);
+      border: 1px solid rgba(217, 107, 107, 0.45);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .doubt-box-header {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #f4a4a4;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .doubt-input {
+      width: 100%;
+      background: rgba(12, 20, 33, 0.65);
+      border: 1px solid rgba(217, 107, 107, 0.35);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 0.94rem;
+      color: var(--text-primary);
+      resize: vertical;
+      min-height: 62px;
+      outline: none;
+    }
+
+    .doubt-input:focus {
+      border-color: #f4a4a4;
+    }
+
+    .review-card-actions {
+      padding: 10px 14px;
+      background: rgba(12, 20, 33, 0.35);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* ==========================================================================
+       8. 自訂彈窗 Modal 與提示 Toast
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(7, 12, 20, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 540px;
+      background: var(--bg-panel);
+      border: 1px solid var(--accent-gold-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      animation: modalIn 0.2s ease-out;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      background: rgba(12, 20, 33, 0.65);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--accent-gold);
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-primary);
+    }
+
+    .modal-body {
+      padding: 20px;
+      font-size: 1rem;
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      background: rgba(12, 20, 33, 0.45);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .form-input, .form-textarea, .form-select {
+      width: 100%;
+      background: var(--bg-base);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 1rem;
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    .form-input:focus, .form-textarea:focus, .form-select:focus {
+      border-color: var(--accent-gold);
+    }
+
+    .ref-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ref-item {
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-left: 4px solid var(--accent-gold);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .ref-item .ref-range {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      color: var(--accent-gold);
+      font-weight: 700;
+    }
+
+    .ref-item .ref-name {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 300;
+      background: var(--bg-card);
+      border: 1px solid var(--accent-gold-border);
+      color: var(--text-primary);
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      font-size: 0.94rem;
+      font-weight: 700;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部導覽列 -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          <path d="M11 8v6"></path>
+          <path d="M8 11h6"></path>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>偵探情報分析</h1>
+        <p>〈名偵探福爾摩斯〉案件檔案</p>
+      </div>
+    </div>
+
+    <nav class="mode-nav" aria-label="教學模式切換">
+      <button class="mode-btn" data-mode="reveal" onclick="switchMode('reveal')">
+        <span class="num">01</span>情報揭露
+      </button>
+      <button class="mode-btn" data-mode="regroup" onclick="switchMode('regroup')">
+        <span class="num">02</span>情報重組
+      </button>
+      <button class="mode-btn" data-mode="compare" onclick="switchMode('compare')">
+        <span class="num">03</span>情報比對
+      </button>
+      <button class="mode-btn" data-mode="review" onclick="switchMode('review')">
+        <span class="num">04</span>文章審視
+      </button>
+    </nav>
+
+    <div class="teacher-tools">
+      <div class="save-status" id="saveStatus">
+        <span class="save-dot"></span>
+        <span id="saveStatusText">已就緒</span>
+      </div>
+      <button class="tool-btn subtle" onclick="openReferenceModal()" title="教師備課參考（預設隱藏）">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+        教師參考
+      </button>
+      <button class="tool-btn" onclick="openBackupModal()" title="匯出或匯入課堂 JSON 備份">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+        匯出/匯入
+      </button>
+      <button class="tool-btn" id="fullscreenBtn" onclick="toggleFullscreen()" title="切換全螢幕投影">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>
+        全螢幕
+      </button>
+      <button class="tool-btn danger-outline" onclick="confirmResetAll()" title="清除本堂課所有操作資料">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>
+        重置課堂
+      </button>
+    </div>
+  </header>
+
+  <!-- 主畫面內容區 -->
+  <main class="main-container" id="appMain"></main>
+
+  <!-- 通用自訂彈窗 Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal-dialog" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalTitle">視窗標題</h3>
+        <button class="modal-close" onclick="closeModal()" aria-label="關閉視窗">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer" id="modalFooter"></div>
+    </div>
+  </div>
+
+  <!-- 隱藏的 JSON 匯入檔案選擇器 -->
+  <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" onchange="handleImportFile(event)" />
+
+  <!-- 輕量提示 Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ==========================================================================
+       1. 預設資料與常數定義
+       ========================================================================== */
+    const STORAGE_KEY = 'detective_intel_holmes_v1';
+
+    const DEFAULT_SUMMARIES = [
+      '名偵探柯南名字的由來',
+      '柯南・道爾的創作經歷',
+      '福爾摩斯的才能與特質',
+      '助手華生的身分與角色',
+      '福爾摩斯對華生提出推論',
+      '從靴子刮痕推論華生的遭遇與女傭',
+      '從其他線索推論華生重新行醫',
+      '福爾摩斯的評價與作品影響'
+    ];
+
+    const REFERENCE_SOLUTION = {
+      cuts: [2, 4, 7],
+      labels: {
+        '1-2': '創作起源',
+        '3-4': '人物介紹',
+        '5-7': '推理實例',
+        '8-8': '總結評價'
+      }
+    };
+
+    const SVG_ICONS = {
+      lock: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>',
+      eye: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>',
+      eyeOff: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>',
+      edit: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>',
+      scissors: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><line x1="20" y1="4" x2="8.12" y2="15.88"></line><line x1="14.47" y1="14.48" x2="20" y2="20"></line><line x1="8.12" y1="8.12" x2="12" y2="12"></line></svg>',
+      check: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>',
+      plus: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>',
+      copy: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>',
+      flag: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15"></line></svg>',
+      rotateCcw: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>'
+    };
+
+    /* ==========================================================================
+       2. 狀態初始化與 localStorage 管理
+       ========================================================================== */
+    function createInitialState() {
+      return {
+        activeMode: 'reveal',
+        activeTabId: 'g1',
+        paragraphs: DEFAULT_SUMMARIES.map((text, idx) => ({
+          id: idx + 1,
+          summary: text,
+          revealed: false
+        })),
+        groups: [
+          { id: 'g1', name: '第一組', cuts: [], labels: {}, confirmed: false },
+          { id: 'g2', name: '第二組', cuts: [], labels: {}, confirmed: false },
+          { id: 'g3', name: '第三組', cuts: [], labels: {}, confirmed: false },
+          { id: 'g4', name: '第四組', cuts: [], labels: {}, confirmed: false }
+        ],
+        consensus: {
+          cuts: [],
+          labels: {},
+          confirmed: false
+        },
+        review: {} // key: "1-2" -> { hidden: false, flagged: false, note: "" }
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createInitialState();
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.paragraphs) || parsed.paragraphs.length !== 8) {
+          return createInitialState();
+        }
+        return parsed;
+      } catch (e) {
+        return createInitialState();
+      }
+    }
+
+    function saveState(silent = false) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const ss = String(now.getSeconds()).padStart(2, '0');
+        const el = document.getElementById('saveStatusText');
+        if (el) el.textContent = `已自動儲存 ${hh}:${mm}:${ss}`;
+      } catch (e) {
+        if (!silent) showToast('儲存失敗：瀏覽器儲存空間不足');
+      }
+    }
+
+    /* ==========================================================================
+       3. 工具函式（意義段計算、色彩、HTML 跳脫、Toast 與 Modal）
+       ========================================================================== */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // 根據切分點陣列（如 [2, 4, 7]）計算出各意義段區間陣列
+    function computeSegments(cuts) {
+      const sorted = [...new Set(cuts)].filter(n => n >= 1 && n <= 7).sort((a, b) => a - b);
+      const segments = [];
+      let start = 1;
+      for (const cut of sorted) {
+        segments.push({ start, end: cut, key: `${start}-${cut}` });
+        start = cut + 1;
+      }
+      segments.push({ start, end: 8, key: `${start}-8` });
+      return segments;
+    }
+
+    function formatRangeText(start, end) {
+      return start === end ? `第 ${start} 段` : `第 ${start}～${end} 段`;
+    }
+
+    function segColorStyle(index) {
+      const i = index % 8;
+      return `--seg-bg: var(--seg-${i}-bg); --seg-bd: var(--seg-${i}-bd); --seg-tag: var(--seg-${i}-tag);`;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function openModal({ title, bodyHtml, footerHtml }) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = bodyHtml;
+      document.getElementById('modalFooter').innerHTML = footerHtml;
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.remove('open');
+    }
+
+    document.getElementById('modalBackdrop').addEventListener('click', closeModal);
+
+    /* ==========================================================================
+       4. 模式切換與主渲染流程
+       ========================================================================== */
+    function switchMode(mode) {
+      state.activeMode = mode;
+      saveState(true);
+      render();
+    }
+
+    function render() {
+      // 更新頂部導覽列 active 狀態
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mode === state.activeMode);
+      });
+
+      const main = document.getElementById('appMain');
+      if (state.activeMode === 'reveal') {
+        main.innerHTML = renderRevealMode();
+      } else if (state.activeMode === 'regroup') {
+        main.innerHTML = renderRegroupMode();
+      } else if (state.activeMode === 'compare') {
+        main.innerHTML = renderCompareMode();
+      } else if (state.activeMode === 'review') {
+        main.innerHTML = renderReviewMode();
+      }
+    }
+
+    /* ==========================================================================
+       5. 模式 01：情報揭露
+       ========================================================================== */
+    function renderRevealMode() {
+      const revealedCount = state.paragraphs.filter(p => p.revealed).length;
+
+      const cardsHtml = state.paragraphs.map(p => {
+        const numStr = String(p.id).padStart(2, '0');
+        // 嚴格確保：未揭露時，預設摘要文字不出現在畫面 DOM 中
+        const bodyContent = p.revealed
+          ? `<div class="revealed-text">${escapeHtml(p.summary)}</div>`
+          : `<div class="sealed-stamp">
+               <div class="lock-circle">${SVG_ICONS.lock}</div>
+               <div class="hint-title">機密情報封存中</div>
+               <div class="hint-sub">點擊卡片揭露自然段摘要</div>
+             </div>`;
+
+        return `
+          <article class="intel-card ${p.revealed ? 'revealed' : 'sealed'}">
+            <div class="intel-card-header">
+              <div class="intel-num">自然段 ${numStr}</div>
+              <div class="intel-code">FILE #H-${numStr}</div>
+            </div>
+            <div class="intel-card-body" onclick="toggleReveal(${p.id})" role="button" tabindex="0">
+              ${bodyContent}
+            </div>
+            <div class="intel-card-footer">
+              <button class="card-action-btn" onclick="toggleReveal(${p.id})">
+                ${p.revealed ? `${SVG_ICONS.eyeOff} 隱藏` : `${SVG_ICONS.eye} 揭露`}
+              </button>
+              <button class="card-action-btn" onclick="openEditSummaryModal(${p.id})">
+                ${SVG_ICONS.edit} 編輯摘要
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      return `
+        <section class="control-bar">
+          <div class="control-group">
+            <span class="badge badge-gold">已揭露：${revealedCount} / 8 段</span>
+            <span style="font-size:0.88rem; color:var(--text-secondary);">點擊情報卡即可揭露或隱藏各自然段摘要</span>
+          </div>
+          <div class="control-group">
+            <button class="btn btn-primary" onclick="revealAll()">${SVG_ICONS.eye} 全部揭露</button>
+            <button class="btn btn-secondary" onclick="hideAll()">${SVG_ICONS.eyeOff} 全部隱藏</button>
+            <button class="btn btn-secondary" onclick="confirmRestoreAllSummaries()">${SVG_ICONS.rotateCcw} 恢復全部預設摘要</button>
+          </div>
+        </section>
+        <section class="reveal-grid">${cardsHtml}</section>
+      `;
+    }
+
+    function toggleReveal(id) {
+      const para = state.paragraphs.find(p => p.id === id);
+      if (!para) return;
+      para.revealed = !para.revealed;
+      saveState();
+      render();
+    }
+
+    function revealAll() {
+      state.paragraphs.forEach(p => { p.revealed = true; });
+      saveState();
+      render();
+      showToast('已揭露全部 8 個自然段情報');
+    }
+
+    function hideAll() {
+      state.paragraphs.forEach(p => { p.revealed = false; });
+      saveState();
+      render();
+      showToast('已隱藏全部自然段情報');
+    }
+
+    function openEditSummaryModal(id) {
+      const para = state.paragraphs.find(p => p.id === id);
+      if (!para) return;
+      openModal({
+        title: `編輯自然段 ${String(id).padStart(2, '0')} 摘要`,
+        bodyHtml: `
+          <div style="font-size:0.9rem; color:var(--text-secondary);">修改後，所有教學模式將即時同步更新此自然段摘要。</div>
+          <textarea id="editSummaryInput" class="form-textarea" rows="3">${escapeHtml(para.summary)}</textarea>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:0.82rem; color:var(--text-muted);">預設參考：${escapeHtml(DEFAULT_SUMMARIES[id - 1])}</span>
+            <button class="btn btn-secondary btn-sm" onclick="restoreSingleSummaryInput(${id})">填入預設摘要</button>
+          </div>
+        `,
+        footerHtml: `
+          <button class="btn btn-secondary" onclick="closeModal()">取消</button>
+          <button class="btn btn-primary" onclick="saveSummaryEdit(${id})">儲存修改</button>
+        `
+      });
+      setTimeout(() => {
+        const el = document.getElementById('editSummaryInput');
+        if (el) el.focus();
+      }, 60);
+    }
+
+    function restoreSingleSummaryInput(id) {
+      const el = document.getElementById('editSummaryInput');
+      if (el) el.value = DEFAULT_SUMMARIES[id - 1];
+    }
+
+    function saveSummaryEdit(id) {
+      const el = document.getElementById('editSummaryInput');
+      const val = el ? el.value.trim() : '';
+      if (!val) {
+        showToast('摘要內容不可為空白');
+        return;
+      }
+      const para = state.paragraphs.find(p => p.id === id);
+      if (para) {
+        para.summary = val;
+        saveState();
+        render();
+        closeModal();
+        showToast(`已更新自然段 ${String(id).padStart(2, '0')} 摘要`);
+      }
+    }
+
+    function confirmRestoreAllSummaries() {
+      openModal({
+        title: '恢復全部預設摘要',
+        bodyHtml: `<p style="margin:0;">確定要將 8 個自然段的摘要全部恢復為系統預設內容嗎？<br><span style="color:var(--text-secondary); font-size:0.9rem;">（此操作不會影響各小組的切分與分類紀錄）</span></p>`,
+        footerHtml: `
+          <button class="btn btn-secondary" onclick="closeModal()">取消</button>
+          <button class="btn btn-primary" onclick="executeRestoreAllSummaries()">確定恢復</button>
+        `
+      });
+    }
+
+    function executeRestoreAllSummaries() {
+      state.paragraphs.forEach((p, idx) => { p.summary = DEFAULT_SUMMARIES[idx]; });
+      saveState();
+      render();
+      closeModal();
+      showToast('已恢復全部預設摘要');
+    }
+
+    /* ==========================================================================
+       6. 模式 02：情報重組（小組與全班共識）
+       ========================================================================== */
+    function getActiveTarget() {
+      if (state.activeTabId === 'consensus') {
+        return { isConsensus: true, data: state.consensus, name: '全班共識' };
+      }
+      let grp = state.groups.find(g => g.id === state.activeTabId);
+      if (!grp && state.groups.length > 0) {
+        grp = state.groups[0];
+        state.activeTabId = grp.id;
+      }
+      return { isConsensus: false, data: grp, name: grp ? grp.name : '' };
+    }
+
+    function renderRegroupMode() {
+      const target = getActiveTarget();
+      const data = target.data;
+      const segments = computeSegments(data.cuts);
+
+      // 小組分頁列
+      const groupTabsHtml = state.groups.map(g => `
+        <button class="group-tab ${state.activeTabId === g.id ? 'active' : ''}" onclick="selectRegroupTab('${g.id}')">
+          <span>${escapeHtml(g.name)}</span>
+          <span class="status-pill ${g.confirmed ? 'confirmed' : 'pending'}">${g.confirmed ? '已確認' : '未確認'}</span>
+        </button>
+      `).join('');
+
+      const consensusTabHtml = `
+        <button class="group-tab consensus-tab ${state.activeTabId === 'consensus' ? 'active' : ''}" onclick="selectRegroupTab('consensus')">
+          <span>★ 全班共識</span>
+          <span class="status-pill ${state.consensus.confirmed ? 'confirmed' : 'pending'}">${state.consensus.confirmed ? '已確認' : '未確認'}</span>
+        </button>
+      `;
+
+      // 建立 8 張自然段與 7 個剪切線的意義段分組軌道
+      const trackHtml = segments.map((seg, segIdx) => {
+        const labelVal = data.labels[seg.key] || '';
+        let cardsRowHtml = '';
+
+        for (let pId = seg.start; pId <= seg.end; pId++) {
+          const para = state.paragraphs[pId - 1];
+          cardsRowHtml += `
+            <div class="para-mini-card">
+              <div class="para-mini-num">
+                <span>自然段 ${String(pId).padStart(2, '0')}</span>
+              </div>
+              <div class="para-mini-summary">${escapeHtml(para.summary)}</div>
+            </div>
+          `;
+          // 組內相鄰卡片之間的未切分剪切線
+          if (pId < seg.end) {
+            cardsRowHtml += `
+              <div class="cut-divider" onclick="toggleCut(${pId})" title="點擊在自然段 ${pId} 與 ${pId + 1} 之間建立分界" role="button" tabindex="0">
+                <div class="cut-btn-circle">${SVG_ICONS.scissors}</div>
+              </div>
+            `;
+          }
+        }
+
+        const segBoxHtml = `
+          <div class="segment-box" style="${segColorStyle(segIdx)}">
+            <div class="segment-header">
+              <span class="segment-range-tag">${formatRangeText(seg.start, seg.end)}</span>
+              <input
+                type="text"
+                class="segment-label-input"
+                value="${escapeHtml(labelVal)}"
+                placeholder="輸入意義段名稱..."
+                oninput="updateSegmentLabel('${seg.key}', this.value)"
+              />
+            </div>
+            <div class="segment-cards-row">
+              ${cardsRowHtml}
+            </div>
+          </div>
+        `;
+
+        // 意義段之間的已切分分界線
+        const betweenCutHtml = seg.end < 8
+          ? `<div class="cut-divider is-cut" onclick="toggleCut(${seg.end})" title="點擊取消自然段 ${seg.end} 與 ${seg.end + 1} 之間的分界" role="button" tabindex="0">
+               <div class="cut-btn-circle">${SVG_ICONS.scissors}</div>
+             </div>`
+          : '';
+
+        return segBoxHtml + betweenCutHtml;
+      }).join('');
+
+      // 右側小組管理按鈕
+      const groupManageBtns = !target.isConsensus
+        ? `
+          <button class="btn btn-secondary btn-sm" onclick="openRenameGroupModal('${data.id}')">${SVG_ICONS.edit} 重新命名</button>
+          ${state.groups.length > 1 ? `<button class="btn btn-danger btn-sm" onclick="confirmDeleteGroup('${data.id}')">刪除小組</button>` : ''}
+        `
+        : `
+          <button class="btn btn-secondary btn-sm" onclick="openCopyFromGroupModal()">${SVG_ICONS.copy} 從小組複製結果</button>
+        `;
+
+      const confirmBtnHtml = data.confirmed
+        ? `<button class="btn btn-secondary" onclick="unlockCurrentTarget()">${SVG_ICONS.edit} 重新編輯</button>`
+        : `<button class="btn btn-primary" onclick="confirmCurrentTarget()">${SVG_ICONS.check} ${target.isConsensus ? '確認全班共識' : '確認本組結果'}</button>`;
+
+      return `
+        <section class="tabs-bar">
+          <div class="group-tabs">
+            ${groupTabsHtml}
+            <button class="btn btn-secondary btn-sm" onclick="addGroup()">${SVG_ICONS.plus} 新增小組</button>
+          </div>
+          <div class="group-tabs">
+            ${consensusTabHtml}
+          </div>
+        </section>
+
+        <section class="control-bar">
+          <div class="control-group">
+            <span class="badge badge-gold">目前共 ${segments.length} 個意義段</span>
+            <span class="badge ${data.confirmed ? 'badge-success' : 'badge-muted'}">
+              ${target.name}：${data.confirmed ? '已確認' : '尚未確認'}
+            </span>
+            <span style="font-size:0.86rem; color:var(--text-secondary);">點擊卡片間的剪刀圖示即可建立或取消分界</span>
+          </div>
+          <div class="control-group">
+            ${groupManageBtns}
+            <button class="btn btn-danger btn-sm" onclick="confirmResetCurrentTarget()">${SVG_ICONS.rotateCcw} ${target.isConsensus ? '重置共識區' : '重置本組'}</button>
+            ${confirmBtnHtml}
+          </div>
+        </section>
+
+        <section class="regroup-workspace">
+          <div class="regroup-track">
+            ${trackHtml}
+          </div>
+        </section>
+      `;
+    }
+
+    function selectRegroupTab(tabId) {
+      state.activeTabId = tabId;
+      saveState(true);
+      render();
+    }
+
+    function toggleCut(cutPos) {
+      const target = getActiveTarget();
+      const data = target.data;
+      const idx = data.cuts.indexOf(cutPos);
+      if (idx >= 0) {
+        data.cuts.splice(idx, 1);
+      } else {
+        data.cuts.push(cutPos);
+        data.cuts.sort((a, b) => a - b);
+      }
+
+      // 妥善處理分類名稱：僅保留未受影響的區間名稱，新拆分或合併的區間清空名稱
+      const newSegments = computeSegments(data.cuts);
+      const nextLabels = {};
+      newSegments.forEach(seg => {
+        if (Object.prototype.hasOwnProperty.call(data.labels, seg.key)) {
+          nextLabels[seg.key] = data.labels[seg.key];
+        }
+      });
+      data.labels = nextLabels;
+
+      // 任何修改自動解除已確認狀態
+      if (data.confirmed) {
+        data.confirmed = false;
+        showToast('內容已變更，狀態已轉為「未確認」');
+      }
+
+      saveState();
+      render();
+    }
+
+    function updateSegmentLabel(segKey, value) {
+      const target = getActiveTarget();
+      const data = target.data;
+      data.labels[segKey] = value;
+
+      if (data.confirmed) {
+        data.confirmed = false;
+        saveState();
+        // 僅更新狀態標籤而不重繪整個 DOM，避免輸入框失去焦點
+        render();
+        showToast('名稱已變更，狀態已轉為「未確認」');
+        return;
+      }
+      saveState();
+    }
+
+    function confirmCurrentTarget() {
+      const target = getActiveTarget();
+      target.data.confirmed = true;
+      saveState();
+      render();
+      showToast(`已確認「${target.name}」的分類結果`);
+    }
+
+    function unlockCurrentTarget() {
+      const target = getActiveTarget();
+      target.data.confirmed = false;
+      saveState();
+      render();
+      showToast(`「${target.name}」已開放重新編輯`);
+    }
+
+    function addGroup() {
+      const nextNum = state.groups.length + 1;
+      const newId = 'g_' + Date.now();
+      state.groups.push({
+        id: newId,
+        name: `第${nextNum}組`,
+        cuts: [],
+        labels: {},
+        confirmed: false
+      });
+      state.activeTabId = newId;
+      saveState();
+      render();
+      showToast(`已新增「第${nextNum}組」`);
+    }
+
+    function openRenameGroupModal(groupId) {
+      const grp = state.groups.find(g => g.id === groupId);
+      if (!grp) return;
+      openModal({
+        title: '重新命名小組',
+        bodyHtml: `
+          <label style="font-size:0.92rem; color:var(--text-secondary);">請輸入新的小組名稱：</label>
+          <input type="text" id="renameGroupInput" class="form-input" value="${escapeHtml(grp.name)}" maxlength="20" />
+        `,
+        footerHtml: `
+          <button class="btn btn-secondary" onclick="closeModal()">取消</button>
+          <button class="btn btn-primary" onclick="saveRenameGroup('${groupId}')">確定修改</button>
+        `
+      });
+      setTimeout(() => {
+        const el = document.getElementById('renameGroupInput');
+        if (el) { el.focus(); el.select(); }
+      }, 60);
+    }
+
+    function saveRenameGroup(groupId) {
+      const el = document.getElementById('renameGroupInput');
+      const name = el ? el.value.trim() : '';
+      if (!name) {
+        showToast('小組名稱不可為空白');
+        return;
+      }
+      const grp = state.groups.find(g => g.id === groupId);
+      if (grp) {
+        grp.name = name;
+        saveState();
+        render();
+        closeModal();
+        showToast(`已更名為「${name}」`);
+      }
+    }
+
+    function confirmDeleteGroup(groupId) {
+      const grp = state.groups.find(g => g.id === groupId);
+      if (!grp || state.groups.length <= 1) return;
+      openModal({
+        title: '刪除小組確認',
+        bodyHtml: `<p style="margin:0;">確定要刪除「<strong>${escapeHtml(grp.name)}</strong>」嗎？<br><span style="color:var(--text-secondary); font-size:0.9rem;">此操作僅刪除該組紀錄，不會影響其他小組與全班共識。</span></p>`,
+        footerHtml: `
+          <button class="btn btn-secondary" onclick="closeModal()">取消</button>
+          <button class="btn btn-danger" onclick="executeDeleteGroup('${groupId}')">確定刪除</button>
+        `
+      });
+    }
+
+    function executeDeleteGroup(groupId) {
+      state.groups = state.groups.filter(g => g.id !== groupId);
+      if (state.activeTabId === groupId) {
+        state.activeTabId = state.groups[0] ? state.groups[0].id : 'consensus';
+      }
+      saveState();
+      render();
+      closeModal();
+      showToast('已刪除該小組');
+    }
+
+    function confirmResetCurrentTarget() {
+      const target = getActiveTarget();
+      openModal({
+        title: `重置「${target.name}」`,
+        bodyHtml: `<p style="margin:0;">確定要清除「<strong>${escapeHtml(target.name)}</strong>」的所有切分線與意義段名稱嗎？<br><span style="color:var(--text-secondary); font-size:0.9rem;">此操作不會影響其他小組的紀錄。</span></p>`,
+        footerHtml: `
+          <button class="btn btn-secondary" onclick="closeModal()">取消</button>
+          <button class="btn btn-danger" onclick="executeResetCurrentTarget()">確定重置</button>
+        `
+      });
+    }
+
+    function executeResetCurrentTarget() {
+      const target = getActiveTarget();
+      target.data.cuts = [];
+      target.data.labels = {};
+      target.data.confirmed = false;
+      saveState();
+      render();
+      closeModal();
+      showToast(`已重置「${target.name}」`);
+    }
+
+    function openCopyFromGroupModal() {
+      const options = state.groups.map(g => {
+        const segCount = computeSegments(g.cuts).length;
+        return `<option value="${g.id}">${escapeHtml(g.name)}（共 ${segCount} 個意義段｜${g.confirmed ? '已確認' : '未確認'}）</option>`;
+      }).join('');
+
+      const hasExisting = state.consensus.cuts.length > 0 || Object.keys(state.consensus.labels).length > 0;
+      const warnHtml = hasExisting
+        ? `<div style="padding:10px 12px; border-radius:8px; background:var(--accent-gold-soft); border:1px solid var(--accent-gold-border); font-size:0.88rem; color:var(--accent-gold);">注意：全班共識區目前已有內容，複製將會覆蓋共識區目前的切分與名稱，但不會更動原小組資料。</div>`
+        : '';
+
+      openModal({
+        title: '從小組複製分類結果至全班共識區',
+        bodyHtml: `
+          ${warnHtml}
+          <label style="font-size:0.92rem; color:var(--text-secondary);">請選擇要複製的來源小組：</label>
+          <select id="copySourceSelect" class="form-select">${options}</select>
+        `,
+        footerHtml: `
+          <button class="btn btn-secondary" onclick="closeModal()">取消</button>
+          <button class="btn btn-primary" onclick="executeCopyFromGroup()">確定複製至共識區</button>
+        `
+      });
+    }
+
+    function executeCopyFromGroup() {
+      const select = document.getElementById('copySourceSelect');
+      if (!select) return;
+      const src = state.groups.find(g => g.id === select.value);
+      if (!src) return;
+
+      // 深拷貝，確保全班共識與原小組完全獨立
+      state.consensus.cuts = [...src.cuts];
+      state.consensus.labels = JSON.parse(JSON.stringify(src.labels));
+      state.consensus.confirmed = false;
+
+      saveState();
+      render();
+      closeModal();
+      showToast(`已複製「${src.name}」的結果至全班共識區`);
+    }
+
+    /* ==========================================================================
+       7. 模式 03：情報比對
+       ========================================================================== */
+    function renderCompareMode() {
+      const confirmedGroups = state.groups.filter(g => g.confirmed);
+      const pendingGroups = state.groups.filter(g => !g.confirmed);
+
+      // 統計 7 個切分點（僅計入已確認的小組）
+      const cutCounts = [1, 2, 3, 4, 5, 6, 7].map(pos =>
+        confirmedGroups.filter(g => g.cuts.includes(pos)).length
+      );
+      const totalConfirmed = confirmedGroups.length;
+
+      // 頂部自然段 1~8 標頭
+      const headerSlotsHtml = state.paragraphs.map(p => `
+        <div class="compare-header-slot">
+          <div class="p-num">自然段 ${String(p.id).padStart(2, '0')}</div>
+          <div class="p-short" title="${escapeHtml(p.summary)}">${escapeHtml(p.summary)}</div>
+        </div>
+      `).join('');
+
+      // 繪製單一比對列的輔助函式
+      function buildCompareRow(title, data, tabId, isConsensus = false) {
+        const segs = computeSegments(data.cuts);
+        const blocksHtml = segs.map((seg, idx) => {
+          const span = seg.end - seg.start + 1;
+          const label = (data.labels[seg.key] || '').trim();
+          const numsText = seg.start === seg.end ? `${seg.start}` : `${seg.start}～${seg.end}`;
+          return `
+            <div class="compare-seg-block" style="grid-column: span ${span}; ${segColorStyle(idx)}">
+              <div class="compare-seg-name ${label ? '' : 'unnamed'}">${label ? escapeHtml(label) : '（未命名）'}</div>
+              <div class="compare-seg-nums">段落 ${numsText}</div>
+            </div>
+          `;
+        }).join('');
+
+        const statusBadge = isConsensus
+          ? `<span class="status-pill ${data.confirmed ? 'confirmed' : 'pending'}">${data.confirmed ? '已確認' : '未確認'}</span>`
+          : '';
+
+        return `
+          <div class="compare-row">
+            <div class="compare-row-info ${isConsensus ? 'consensus-info' : ''}">
+              <div class="compare-row-title">
+                <span>${isConsensus ? '★ ' : ''}${escapeHtml(title)}</span>
+                ${statusBadge}
+              </div>
+              <div class="compare-row-meta">
+                <span>共 ${segs.length} 個意義段</span>
+                <button class="card-action-btn" onclick="jumpToRegroupTab('${tabId}')">調整</button>
+              </div>
+            </div>
+            <div class="compare-slots">
+              ${blocksHtml}
+            </div>
+          </div>
+        `;
+      }
+
+      const confirmedRowsHtml = confirmedGroups.length > 0
+        ? confirmedGroups.map(g => buildCompareRow(g.name, g, g.id, false)).join('')
+        : `<div style="padding:28px; text-align:center; color:var(--text-secondary); background:rgba(12,20,33,0.45); border-radius:10px; border:1px dashed var(--border-strong);">
+             目前尚無已確認的小組結果。請先至「02 情報重組」完成並點擊「確認本組結果」。
+           </div>`;
+
+      // 7 個切分點統計視覺列
+      const statsItemsHtml = [1, 2, 3, 4, 5, 6, 7].map((pos, idx) => {
+        const count = cutCounts[idx];
+        const pct = totalConfirmed > 0 ? Math.round((count / totalConfirmed) * 100) : 0;
+        return `
+          <div class="cut-stat-item">
+            <div class="cut-stat-label">${pos} | ${pos + 1}</div>
+            <div class="cut-stat-bar-wrap">
+              <div class="cut-stat-bar-fill" style="width:${pct}%"></div>
+            </div>
+            <div class="cut-stat-count">${count} / ${totalConfirmed} 組</div>
+          </div>
+        `;
+      }).join('');
+
+      // 尚未確認的小組提示區
+      const pendingHtml = pendingGroups.length > 0
+        ? `<div class="unconfirmed-box">
+             <div style="font-size:0.92rem; color:var(--text-secondary);">
+               <strong>尚未確認的小組（不計入統計）：</strong>
+               ${pendingGroups.map(g => escapeHtml(g.name)).join('、')}
+             </div>
+             <div class="control-group">
+               ${pendingGroups.map(g => `<button class="btn btn-secondary btn-sm" onclick="jumpToRegroupTab('${g.id}')">前往 ${escapeHtml(g.name)}</button>`).join('')}
+             </div>
+           </div>`
+        : '';
+
+      return `
+        <section class="control-bar">
+          <div class="control-group">
+            <span class="badge badge-gold">已確認小組：${totalConfirmed} / ${state.groups.length} 組</span>
+            <span style="font-size:0.88rem; color:var(--text-secondary);">並列比較各組的段落切分觀點，作為全班討論依據</span>
+          </div>
+          <div class="control-group">
+            <button class="btn btn-primary btn-sm" onclick="jumpToRegroupTab('consensus')">前往調整全班共識</button>
+          </div>
+        </section>
+
+        <section class="compare-board">
+          <div class="compare-table">
+            <!-- 自然段對齊標頭 -->
+            <div class="compare-row">
+              <div class="compare-row-info" style="background:rgba(12,20,33,0.65);">
+                <div class="compare-row-title" style="color:var(--accent-gold); font-size:0.92rem;">自然段編號對齊</div>
+                <div class="compare-row-meta">由左至右 1 → 8</div>
+              </div>
+              <div class="compare-slots">${headerSlotsHtml}</div>
+            </div>
+
+            <!-- 已確認小組列 -->
+            ${confirmedRowsHtml}
+
+            <!-- 7 個切分點統計列 -->
+            <div class="compare-row" style="margin-top:4px;">
+              <div class="compare-row-info" style="background:rgba(212,163,89,0.08); border-color:var(--accent-gold-border);">
+                <div class="compare-row-title" style="color:var(--accent-gold); font-size:0.92rem;">切分位置統計</div>
+                <div class="compare-row-meta">僅統計已確認小組</div>
+              </div>
+              <div class="cut-stats-track">${statsItemsHtml}</div>
+            </div>
+
+            <!-- 全班共識列 -->
+            <div style="border-top:1px solid var(--border-strong); padding-top:10px; margin-top:4px;">
+              ${buildCompareRow('全班共識', state.consensus, 'consensus', true)}
+            </div>
+          </div>
+        </section>
+
+        ${pendingHtml}
+      `;
+    }
+
+    function jumpToRegroupTab(tabId) {
+      state.activeTabId = tabId;
+      state.activeMode = 'regroup';
+      saveState(true);
+      render();
+    }
+
+    /* ==========================================================================
+       8. 模式 04：文章審視（動態架構圖、暫時隱藏、疑點標記）
+       ========================================================================== */
+    function renderReviewMode() {
+      if (!state.consensus.confirmed) {
+        return `
+          <section class="review-empty">
+            <div class="brand-icon" style="width:64px; height:64px;">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+            </div>
+            <h2>全班共識尚未確認</h2>
+            <p>請先在「02 情報重組」的「★ 全班共識」分頁完成段落分類並點擊「確認全班共識」，系統將依據全班實際分類結果自動生成文章架構圖。</p>
+            <button class="btn btn-primary" onclick="jumpToRegroupTab('consensus')">前往完成全班共識</button>
+          </section>
+        `;
+      }
+
+      const segments = computeSegments(state.consensus.cuts);
+      const hiddenCount = segments.filter(seg => state.review[seg.key]?.hidden).length;
+      const flaggedCount = segments.filter(seg => state.review[seg.key]?.flagged).length;
+
+      const cardsHtml = segments.map((seg, idx) => {
+        const rev = state.review[seg.key] || { hidden: false, flagged: false, note: '' };
+        const label = (state.consensus.labels[seg.key] || '').trim() || `意義段 ${idx + 1}`;
+
+        let bodyHtml = '';
+        if (rev.hidden) {
+          bodyHtml = `
+            <div class="review-hidden-mask" onclick="toggleReviewHidden('${seg.key}')" role="button" tabindex="0">
+              ${SVG_ICONS.eyeOff}
+              <div style="font-size:1.05rem; font-weight:800;">內容暫時隱藏</div>
+              <div style="font-size:0.84rem; color:var(--text-muted);">點擊此處即可恢復顯示（資料不會遺失）</div>
+            </div>
+          `;
+        } else {
+          let parasHtml = '';
+          for (let pId = seg.start; pId <= seg.end; pId++) {
+            const para = state.paragraphs[pId - 1];
+            parasHtml += `
+              <div class="review-para-item">
+                <span class="review-para-num">${String(pId).padStart(2, '0')}</span>
+                <span class="review-para-text">${escapeHtml(para.summary)}</span>
+              </div>
+            `;
+          }
+          bodyHtml = parasHtml;
+        }
+
+        const doubtHtml = rev.flagged
+          ? `
+            <div class="doubt-box">
+              <div class="doubt-box-header">${SVG_ICONS.flag} 疑點記錄</div>
+              <textarea
+                class="doubt-input"
+                placeholder="輸入本段討論到的疑點說明（自動保存）..."
+                oninput="updateReviewNote('${seg.key}', this.value)"
+              >${escapeHtml(rev.note || '')}</textarea>
+            </div>
+          `
+          : '';
+
+        return `
+          <article class="review-card ${rev.flagged ? 'is-flagged' : ''}" style="${segColorStyle(idx)}">
+            <div class="review-card-top">
+              <div class="review-card-title-row">
+                <span class="segment-range-tag">${formatRangeText(seg.start, seg.end)}</span>
+                ${rev.flagged ? `<span class="status-pill" style="background:var(--danger-soft); color:#f4a4a4; border:1px solid rgba(217,107,107,0.45);">已標記疑點</span>` : ''}
+              </div>
+              <h3 class="review-seg-title">${escapeHtml(label)}</h3>
+            </div>
+
+            <div class="review-card-body">
+              ${bodyHtml}
+              ${doubtHtml}
+            </div>
+
+            <div class="review-card-actions">
+              <button class="card-action-btn" onclick="toggleReviewHidden('${seg.key}')">
+                ${rev.hidden ? `${SVG_ICONS.eye} 恢復顯示` : `${SVG_ICONS.eyeOff} 暫時隱藏`}
+              </button>
+              <button class="card-action-btn" style="${rev.flagged ? 'color:#f4a4a4; border-color:rgba(217,107,107,0.5); background:var(--danger-soft);' : ''}" onclick="toggleReviewFlag('${seg.key}')">
+                ${SVG_ICONS.flag} ${rev.flagged ? '取消疑點' : '標記疑點'}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      return `
+        <section class="control-bar">
+          <div class="control-group">
+            <span class="badge badge-gold">架構共 ${segments.length} 個意義段</span>
+            <span class="badge ${flaggedCount > 0 ? 'badge-gold' : 'badge-muted'}">已標記疑點：${flaggedCount} 處</span>
+            ${hiddenCount > 0 ? `<span class="badge badge-muted">暫時隱藏：${hiddenCount} 段</span>` : ''}
+          </div>
+          <div class="control-group">
+            <button class="btn btn-primary" onclick="restoreAllReviewVisibility()">${SVG_ICONS.eye} 恢復完整顯示</button>
+            <button class="btn btn-secondary" onclick="jumpToRegroupTab('consensus')">調整全班共識</button>
+          </div>
+        </section>
+
+        <section class="mindmap-wrapper">
+          <div class="root-node">
+            <div class="root-sub">文章架構總覽</div>
+            <h2>〈名偵探福爾摩斯〉</h2>
+          </div>
+          <div class="tree-stem"></div>
+          <div class="tree-branches">
+            ${cardsHtml}
+          </div>
+        </section>
+      `;
+    }
+
+    function ensureReviewEntry(segKey) {
+      if (!state.review[segKey]) {
+        state.review[segKey] = { hidden: false, flagged: false, note: '' };
+      }
+      return state.review[segKey];
+    }
+
+    function toggleReviewHidden(segKey) {
+      const entry = ensureReviewEntry(segKey);
+      entry.hidden = !entry.hidden;
+      saveState();
+      render();
+    }
+
+    function toggleReviewFlag(segKey) {
+      const entry = ensureReviewEntry(segKey);
+      entry.flagged = !entry.flagged;
+      saveState();
+      render();
+    }
+
+    function updateReviewNote(segKey, value) {
+      const entry = ensureReviewEntry(segKey);
+      entry.note = value;
+      saveState();
+    }
+
+    function restoreAllReviewVisibility() {
+      Object.keys(state.review).forEach(k => {
+        if (state.review[k]) state.review[k].hidden = false;
+      });
+      saveState();
+      render();
+      showToast('已恢復所有意義段顯示（保留已記錄的疑點）');
+    }
+
+    /* ==========================================================================
+       9. 教師參考答案、JSON 備份、全螢幕與課堂重置
+       ========================================================================== */
+    function openReferenceModal() {
+      openModal({
+        title: '教師備課參考｜意義段劃分建議',
+        bodyHtml: `
+          <div style="font-size:0.9rem; color:var(--text-secondary);">此處為備課參考，預設隱藏不對學生顯示，亦不會自動覆蓋任何小組或全班共識結果。</div>
+          <div class="ref-list">
+            <div class="ref-item"><span class="ref-range">第 1～2 自然段</span><span class="ref-name">創作起源</span></div>
+            <div class="ref-item"><span class="ref-range">第 3～4 自然段</span><span class="ref-name">人物介紹</span></div>
+            <div class="ref-item"><span class="ref-range">第 5～7 自然段</span><span class="ref-name">推理實例</span></div>
+            <div class="ref-item"><span class="ref-range">第 8 自然段</span><span class="ref-name">總結評價</span></div>
+          </div>
+        `,
+        footerHtml: `
+          <button class="btn btn-secondary" onclick="closeModal()">關閉</button>
+          <button class="btn btn-primary" onclick="confirmLoadReference()">載入至全班共識區</button>
+        `
+      });
+    }
+
+    function confirmLoadReference() {
+      openModal({
+        title: '確認載入參考分類',
+        bodyHtml: `<p style="margin:0;">確定要將參考意義段劃分載入至「<strong>全班共識區</strong>」嗎？<br><span style="color:var(--text-secondary); font-size:0.9rem;">載入後將設為「未確認」狀態供您微調，絕不會影響任何小組的原始紀錄。</span></p>`,
+        footerHtml: `
+          <button class="btn btn-secondary" onclick="openReferenceModal()">返回</button>
+          <button class="btn btn-primary" onclick="executeLoadReference()">確定載入</button>
+        `
+      });
+    }
+
+    function executeLoadReference() {
+      state.consensus.cuts = [...REFERENCE_SOLUTION.cuts];
+      state.consensus.labels = JSON.parse(JSON.stringify(REFERENCE_SOLUTION.labels));
+      state.consensus.confirmed = false;
+      state.activeTabId = 'consensus';
+      state.activeMode = 'regroup';
+      saveState();
+      render();
+      closeModal();
+      showToast('已載入參考分類至全班共識區（待確認）');
+    }
+
+    function openBackupModal() {
+      openModal({
+        title: '課堂紀錄備份（匯出 / 匯入 JSON）',
+        bodyHtml: `
+          <p style="margin:0; font-size:0.94rem; color:var(--text-secondary);">您可以將目前的自然段摘要、各組分類、全班共識與文章審視疑點匯出為 JSON 檔案，以便跨堂課或跨裝置還原。</p>
+          <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:6px;">
+            <button class="btn btn-primary" style="flex:1;" onclick="exportJsonBackup()">匯出課堂紀錄 (.json)</button>
+            <button class="btn btn-secondary" style="flex:1;" onclick="triggerImportJson()">匯入課堂紀錄 (.json)</button>
+          </div>
+        `,
+        footerHtml: `<button class="btn btn-secondary" onclick="closeModal()">關閉</button>`
+      });
+    }
+
+    function exportJsonBackup() {
+      try {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const dateStr = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `偵探情報分析_課堂紀錄_${dateStr}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        closeModal();
+        showToast('已匯出課堂紀錄 JSON 檔案');
+      } catch (e) {
+        showToast('匯出失敗，請再試一次');
+      }
+    }
+
+    function triggerImportJson() {
+      const input = document.getElementById('importFileInput');
+      input.value = '';
+      input.click();
+    }
+
+    function handleImportFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || !Array.isArray(parsed.paragraphs) || parsed.paragraphs.length !== 8 || !Array.isArray(parsed.groups) || !parsed.consensus) {
+            throw new Error('格式不符');
+          }
+          state = parsed;
+          saveState();
+          render();
+          closeModal();
+          showToast('已成功匯入課堂紀錄');
+        } catch (err) {
+          showToast('匯入失敗：檔案格式不正確');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {
+          showToast('此瀏覽器不支援自動全螢幕，請使用瀏覽器全螢幕功能');
+        });
+      } else {
+        document.exitFullscreen?.();
+      }
+    }
+
+    function confirmResetAll() {
+      openModal({
+        title: '重置整堂課資料',
+        bodyHtml: `
+          <p style="margin:0; color:#f4b3b3; font-weight:700;">警告：此操作將清除本堂課的所有紀錄！</p>
+          <p style="margin:0; font-size:0.94rem; color:var(--text-secondary);">包含：自然段揭露狀態與修改過的摘要、所有小組分類、全班共識以及文章審視疑點，全部將恢復為初始狀態。建議重置前可先「匯出」備份。</p>
+        `,
+        footerHtml: `
+          <button class="btn btn-secondary" onclick="closeModal()">取消</button>
+          <button class="btn btn-danger" onclick="executeResetAll()">確定清除並重置</button>
+        `
+      });
+    }
+
+    function executeResetAll() {
+      state = createInitialState();
+      saveState();
+      render();
+      closeModal();
+      showToast('已重置整堂課資料');
+    }
+
+    /* ==========================================================================
+       10. 啟動應用程式
+       ========================================================================== */
+    render();
+    saveState(true);
+  </script>
+</body>
+</html>
