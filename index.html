@@ -1608,6 +1608,27 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
 }
 
       .revealed-text, .para-mini-summary, .review-para-text, .compare-header-slot .p-short { white-space: pre-line; }
+  /* 05 下集預告：獨立的課程結尾畫面。 */
+body.mission-active { background:#172431; color:#F1E5D0; }
+.mission-active .main-container { justify-content:center; }
+.mission-stage { width:100%; flex:1; min-height:0; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:clamp(10px,2vh,22px); text-align:center; padding:12px 0; }
+.mission-eyebrow { margin:0; color:#D8BE90; font-size:clamp(14px,1.4vw,22px); letter-spacing:.22em; }
+.mission-question { margin:0; color:#F1E5D0; font-size:clamp(26px,3.4vw,60px); line-height:1.35; font-weight:700; }
+.mission-visual { display:block; width:min(78vw,1100px); height:clamp(130px,29vh,330px); flex-shrink:1; min-height:80px; overflow:visible; }
+.mission-title { margin:0; color:#D8BE90; font-size:clamp(30px,3.5vw,56px); line-height:1.2; letter-spacing:.12em; }
+.mission-preview { margin:0; color:#B4C1CF; font-size:clamp(17px,1.8vw,28px); letter-spacing:.06em; }
+.mission-back { min-height:44px; padding:8px 16px; color:#B4C1CF; border:1px solid #8A9BAD; border-radius:8px; font-size:16px; }
+.mission-back:hover { color:#F1E5D0; border-color:#D8BE90; }
+.mission-back:focus-visible { outline:3px solid #D8BE90; outline-offset:4px; }
+.mission-enter { animation:mission-fade .45s ease-out both; }
+.mission-question { animation-delay:.15s; }
+.mission-visual { animation-delay:.3s; }
+.mission-title { animation-delay:.45s; }
+.mission-preview { animation-delay:.6s; }
+@keyframes mission-fade { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+@media (prefers-reduced-motion:reduce) { .mission-enter { animation:none; } }
+@media (max-width:650px) { .mission-question { max-width:20em; } .mission-visual { width:94%; } }
+
   </style>
 </head>
 <body>
@@ -1643,6 +1664,7 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
       <button class="mode-btn" data-mode="review" onclick="switchMode('review')">
         <span class="num">04</span>文章審視
       </button>
+      <button class="mode-btn" data-mode="mission" onclick="switchMode('mission')"><span class="num">05</span>下集預告</button>
     </nav>
 
     <div class="teacher-tools">
@@ -1977,7 +1999,8 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
     }
 
     function render() {
-      document.body.classList.toggle('case-active', state.activeMode === 'mystery');
+      document.body.classList.toggle('case-active', ['mystery', 'mission'].includes(state.activeMode));
+      document.body.classList.toggle('mission-active', state.activeMode === 'mission');
       // 更新頂部導覽列 active 狀態
       document.querySelectorAll('.mode-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.mode === state.activeMode);
@@ -1992,6 +2015,8 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
         main.innerHTML = renderRegroupMode();
       } else if (state.activeMode === 'compare') {
         main.innerHTML = renderCompareMode();
+      } else if (state.activeMode === 'mission') {
+        main.innerHTML = renderMissionMode();
       } else if (state.activeMode === 'review') {
         main.innerHTML = renderReviewMode();
       }
@@ -2732,7 +2757,36 @@ body.case-active { height:100vh; height:100dvh; min-height:0; }
             <span class="review-guiding-text">這些內容都符合文章的主題嗎？</span>
           </div>
         </section>
+        <div style="display:flex; justify-content:flex-end; padding:12px 0;"><button class="btn btn-primary" onclick="switchMode('mission')">下一階段 →</button></div>
       `;
+    }
+
+    function renderMissionMode() {
+      // All five cards intentionally share the exact same silhouette and treatment.
+      const cards = [46, 218, 390, 562, 734].map(x => `
+        <g transform="translate(${x} 30)">
+          <rect width="150" height="200" rx="12" fill="#293D4E" stroke="#8A9BAD" stroke-width="2" />
+          <circle cx="75" cy="67" r="28" fill="#B4C1CF" />
+          <path d="M30 156v-16c0-26 20-43 45-43s45 17 45 43v16z" fill="#B4C1CF" />
+          <path d="M38 178h74" stroke="#8A9BAD" stroke-width="2" />
+        </g>`).join('');
+      return `<section class="mission-stage" aria-labelledby="mission-question">
+        <p class="mission-eyebrow mission-enter">NEXT MISSION</p>
+        <h2 class="mission-question mission-enter" id="mission-question">正確的資訊，就一定是合適的資訊嗎？</h2>
+        <svg class="mission-visual mission-enter" viewBox="0 0 930 300" role="img" aria-labelledby="mission-art-title" xmlns="http://www.w3.org/2000/svg">
+          <title id="mission-art-title">五張相同的未知身分情報卡，中央疊放帶有問號的放大鏡。</title>
+          ${cards}
+          <g stroke="#D8BE90" stroke-linecap="round">
+            <path d="M518 202l67 68" stroke-width="24" />
+            <circle cx="465" cy="143" r="85" fill="#172431" stroke-width="9" />
+            <circle cx="465" cy="143" r="72" fill="none" stroke-width="1" opacity=".5" />
+          </g>
+          <text x="465" y="177" text-anchor="middle" font-family="var(--font-sans)" font-size="112" fill="#F1E5D0">?</text>
+        </svg>
+        <h3 class="mission-title mission-enter">606 情報局</h3>
+        <p class="mission-preview mission-enter">下一節課｜調查任務即將展開</p>
+        <button class="mission-back" onclick="switchMode('review')">← 返回文章審視</button>
+      </section>`;
     }
 
     function ensureReviewEntry(segKey) {
