@@ -2344,8 +2344,14 @@ body.mission-active { background:#172431; color:#F1E5D0; }
       if (data.confirmed) {
         data.confirmed = false;
         saveState();
-        // 僅更新狀態標籤而不重繪整個 DOM，避免輸入框失去焦點
-        render();
+        // 只更新頁籤與控制列，保留正在輸入的欄位及中文輸入法組字狀態。
+        const statusView = document.createElement('div');
+        statusView.innerHTML = renderRegroupMode();
+        for (const selector of ['.tabs-bar', '.control-bar']) {
+          const current = document.querySelector('#appMain ' + selector);
+          const updated = statusView.querySelector(selector);
+          if (current && updated) current.replaceWith(updated);
+        }
         showToast('名稱已變更，狀態已轉為「未確認」');
         return;
       }
@@ -2909,6 +2915,26 @@ body.mission-active { background:#172431; color:#F1E5D0; }
       input.click();
     }
 
+    function validateImportedState(data) {
+      const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+      const labels = value => record(value) && Object.entries(value).every(([key, text]) => /^[1-8]-[1-8]$/.test(key) && typeof text === 'string');
+      const grouping = value => record(value) && Array.isArray(value.cuts) && value.cuts.every(n => Number.isInteger(n) && n >= 1 && n <= 7) && labels(value.labels) && typeof value.confirmed === 'boolean';
+      if (!record(data) || !Array.isArray(data.paragraphs) || data.paragraphs.length !== 8 ||
+          !data.paragraphs.every((p, i) => record(p) && p.id === i + 1 && typeof p.summary === 'string' && typeof p.revealed === 'boolean') ||
+          !Array.isArray(data.groups) || !data.groups.length ||
+          !data.groups.every(g => grouping(g) && typeof g.id === 'string' && /^[A-Za-z0-9_-]+$/.test(g.id) && g.id !== 'consensus' && typeof g.name === 'string') ||
+          new Set(data.groups.map(g => g.id)).size !== data.groups.length || !grouping(data.consensus) ||
+          (data.review != null && (!record(data.review) || !Object.entries(data.review).every(([key, value]) => /^[1-8]-[1-8]$/.test(key) && record(value) &&
+            (value.note === undefined || typeof value.note === 'string') &&
+            (value.hidden === undefined || typeof value.hidden === 'boolean') &&
+            (value.flagged === undefined || typeof value.flagged === 'boolean'))))) {
+        throw new Error('格式不符');
+      }
+      if (!['mystery', 'reveal', 'regroup', 'compare', 'review', 'mission'].includes(data.activeMode)) data.activeMode = 'mystery';
+      if (data.activeTabId !== 'consensus' && !data.groups.some(g => g.id === data.activeTabId)) data.activeTabId = data.groups[0].id;
+      return data;
+    }
+
     function handleImportFile(event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
@@ -2916,10 +2942,9 @@ body.mission-active { background:#172431; color:#F1E5D0; }
       reader.onload = function (e) {
         try {
           const parsed = JSON.parse(e.target.result);
-          if (!parsed || !Array.isArray(parsed.paragraphs) || parsed.paragraphs.length !== 8 || !Array.isArray(parsed.groups) || !parsed.consensus) {
-            throw new Error('格式不符');
-          }
-          state = migrateState(parsed);
+          // 完整驗證通過後才替換記憶體與 localStorage，失敗不影響目前課堂。
+          const imported = migrateState(validateImportedState(parsed));
+          state = imported;
           saveState();
           render();
           closeModal();
@@ -2928,16 +2953,24 @@ body.mission-active { background:#172431; color:#F1E5D0; }
           showToast('匯入失敗：檔案格式不正確');
         }
       };
+      reader.onerror = () => showToast('讀取備份失敗，原有課堂紀錄未更動');
       reader.readAsText(file, 'utf-8');
     }
 
-    function toggleFullscreen() {
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen?.().catch(() => {
-          showToast('此瀏覽器不支援自動全螢幕，請使用瀏覽器全螢幕功能');
-        });
-      } else {
-        document.exitFullscreen?.();
+    async function toggleFullscreen() {
+      try {
+        if (document.fullscreenElement || document.webkitFullscreenElement) {
+          const exit = document.exitFullscreen || document.webkitExitFullscreen;
+          if (!exit) throw new Error('Fullscreen unavailable');
+          await exit.call(document);
+        } else {
+          const root = document.documentElement;
+          const enter = root.requestFullscreen || root.webkitRequestFullscreen;
+          if (!enter) throw new Error('Fullscreen unavailable');
+          await enter.call(root);
+        }
+      } catch (error) {
+        showToast('此瀏覽器無法啟用全螢幕，請使用瀏覽器的全螢幕功能');
       }
     }
 
